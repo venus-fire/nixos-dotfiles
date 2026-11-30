@@ -24,6 +24,10 @@
     source = ../config/zshrc.custom;
   };
 
+  # jq — zsh-ai parses its API responses with jq when present (falls back to
+  # a slower perl path otherwise)
+  home.packages = with pkgs; [ jq ];
+
   programs.git = {
     enable = true;
     settings = {

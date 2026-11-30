@@ -27,4 +27,11 @@
     config.lib.file.mkOutOfStoreSymlink "/home/venus/Documents/nixos-dotfiles/config/niri/noctalia.kdl";
   xdg.configFile."noctalia/config.toml".source =
     config.lib.file.mkOutOfStoreSymlink "/home/venus/Documents/nixos-dotfiles/config/noctalia/config.toml";
+
+  # zsh-ai — vendored zsh plugin (natural language -> shell command).
+  # Source: venus-fire/zsh-ai fork, see config/zsh-ai/VENDORED.md.
+  # Out-of-store so a tweak to config/zsh-ai/*.zsh takes effect on the next
+  # `source ~/.zshrc` without a rebuild. Sourced from config/zshrc.custom.
+  xdg.configFile."zsh-ai".source =
+    config.lib.file.mkOutOfStoreSymlink "/home/venus/Documents/nixos-dotfiles/config/zsh-ai";
 }

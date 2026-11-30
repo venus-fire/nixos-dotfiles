@@ -19,6 +19,7 @@
     ./qbittorrent.nix        # qBittorrent with I2P-optimised settings
     ./nicotine.nix           # Nicotine+ with AirVPN WireGuard binding
     ./himalaya.nix           # himalaya CLI email client (Gmail) + pass store
+    ./hermes.nix             # Hermes gateway as a systemd user unit (declarative)
     ./llm.nix                # little-coder + mainline llama.cpp (Vulkan); self-gating
   ];
 

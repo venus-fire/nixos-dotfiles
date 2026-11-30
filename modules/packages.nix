@@ -7,25 +7,12 @@
 # Concerns in this file (grouped with section comments):
 #   - environment.systemPackages        → system-wide executables
 #   - xdg.portal                        → desktop portal backend
-#   - programs.steam                    → Steam with -system-composer fix
 #   - nixpkgs.config.allowUnfree        → now in modules/nix-settings.nix
 #   - lid-close script                  → now in modules/power.nix (power mgmt)
 # =============================================================================
 
 { pkgs, inputs, pkgs-unstable, lib, ... }:
 
-let
-  # Hermes Agent with Exa web search SDK baked in at build time.
-  # The Hermes flake's package supports `override` with extraDependencyGroups
-  # to add optional dependency groups (defined in pyproject.toml) that would
-  # otherwise be lazy-installed at runtime — which doesn't work on NixOS
-  # because the Nix store is read-only.
-  #
-  # The "exa" group adds exa-py==2.10.2 for the web_search / web_extract tools.
-  hermes = inputs.hermes-agent.packages.x86_64-linux.default.override {
-    extraDependencyGroups = [ "exa" ];
-  };
-in
 {
   # ---------------------------------------------------------------------------
   # SYSTEM-WIDE PACKAGES
@@ -77,7 +64,7 @@ in
     prismlauncher                     # Minecraft launcher
 
     # --- Development tools ---
-    hermes                            # CLI AI agent (Nous Research)
+    hermes                            # CLI AI agent (Nous Research), with Exa extras (flake overlay)
     gh                                # GitHub CLI
     pi-coding-agent
     tlrc
@@ -129,15 +116,5 @@ in
   xdg.portal = {
     enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-  };
-
-  # ---------------------------------------------------------------------------
-  # STEAM — micro-compositor mode fixes CEF black screen with xwayland-satellite
-  # ---------------------------------------------------------------------------
-  programs.steam = {
-    enable = true;
-    package = pkgs.steam.override {
-      extraArgs = "-system-composer";
-    };
   };
 }

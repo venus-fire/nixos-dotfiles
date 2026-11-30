@@ -306,6 +306,17 @@
     # Enabled via the inline overlay module in the module list above.
     overlays.default = (final: prev: {
       little-coder = final.callPackage ./pkgs/little-coder.nix { };
+
+      # Hermes Agent with the Exa web-search SDK baked in at build time.
+      # The flake's package accepts `override` with extraDependencyGroups
+      # (groups declared in pyproject.toml). Adding "exa" legs in exa-py for
+      # the web_search / web_extract tools; NixOS cannot install it lazily
+      # into the read-only store at runtime. The overlay makes the same build
+      # visible to the system modules (modules/packages.nix) and to
+      # home-manager (home/hermes.nix), which runs the gateway unit.
+      hermes = inputs.hermes-agent.packages.${final.system}.default.override {
+        extraDependencyGroups = [ "exa" ];
+      };
     });
   };  # <-- end of outputs
 }  # <-- end of the flake

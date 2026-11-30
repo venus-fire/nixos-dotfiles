@@ -22,6 +22,41 @@ export OLLAMA_BASE_URL="http://localhost:11434/v1"
 export OLLAMA_MODEL="qwen2.5-coder:1.5b"
 export OLLAMA_API_KEY="ollama"
 
+# -----------------------------------------------------------------------------
+# ZSH-AI — natural language to shell command (type `# what you want` + Enter)
+# -----------------------------------------------------------------------------
+# Backend: Fireworks via the plugin's OpenAI-compatible provider.
+# The key is NOT stored in this repo (it is public): it is read from the env
+# file the Hermes gateway already uses, so there is one copy to rotate.
+# Plugin source is vendored at config/zsh-ai (venus-fire/zsh-ai fork, see
+# config/zsh-ai/VENDORED.md).
+_zsh_ai_fireworks_key() {
+    local file="$HOME/.hermes/.env" k v name
+    [ -r "$file" ] || return 1
+    name=FIREWORKS_API_KEY
+    while IFS='=' read -r k v; do
+        [ "$k" = "$name" ] || continue
+        v=${v%$'\r'}
+        v=${v#\"}; v=${v%\"}
+        v=${v#\'}; v=${v%\'}
+        [ -n "$v" ] && printf '%s\n' "$v"
+        return 0
+    done < "$file"
+    return 1
+}
+
+export ZSH_AI_PROVIDER="openai"
+export ZSH_AI_OPENAI_URL="https://api.fireworks.ai/inference/v1/chat/completions"
+export ZSH_AI_OPENAI_MODEL="accounts/fireworks/routers/deepseek-flash-latest"
+export ZSH_AI_OPENAI_MAX_TOKENS=512
+export ZSH_AI_OPENAI_API_KEY="$(_zsh_ai_fireworks_key)"
+export ZSH_AI_PROMPT_EXTEND="This machine runs NixOS 26.05 with the niri compositor and zsh. Prefer rg over grep, fd over find, and systemctl for services."
+
+if [ -r "$HOME/.config/zsh-ai/zsh-ai.plugin.zsh" ]; then
+    source "$HOME/.config/zsh-ai/zsh-ai.plugin.zsh"
+fi
+
+
 # PATH additions — local binaries and language-specific directories
 export PATH="$PATH:/home/venus/.local/bin"           # pipx and local installs
 export PATH="/home/venus/.npm-global/bin:$PATH"      # npm global packages
