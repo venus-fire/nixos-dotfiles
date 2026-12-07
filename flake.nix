@@ -130,6 +130,22 @@
     nixpkgs-unstable.url = "nixpkgs/nixos-unstable";
 
     # -------------------------------------------------------------------------
+    # synatudor — Synaptics 06cb:00be fingerprint reader driver
+    # -------------------------------------------------------------------------
+    # The Yoga C940's fingerprint sensor is a Synaptics "Tudor"/Prometheus chip.
+    # It is match-in-sensor (matching happens in the sensor's own firmware over
+    # an undocumented encrypted channel), so there is no kernel driver and
+    # upstream libfprint marks this USB ID unsupported.  Popax21/synaTudor works
+    # around that by runtime-relinking the proprietary Windows driver as a
+    # libfprint TOD module; this input wraps that in a NixOS module.
+    #
+    # No 'follows' needed: the module has no nixpkgs input of its own (it takes
+    # libfprint-tod and friends from OUR pkgs via callPackage).
+    #
+    # Enabled in ./modules/fingerprint.nix.
+    synatudor.url = "github:lew/nixos-06cb-00be-fingerprint-sensor";
+
+    # -------------------------------------------------------------------------
     # hardware-config — THIS MACHINE's hardware configuration (path input)
     # -------------------------------------------------------------------------
     # NixOS generates /etc/nixos/hardware-configuration.nix on every fresh

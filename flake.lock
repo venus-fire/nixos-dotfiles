@@ -261,7 +261,8 @@
         "home-manager": "home-manager_2",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-unstable": "nixpkgs-unstable",
-        "noctalia": "noctalia"
+        "noctalia": "noctalia",
+        "synatudor": "synatudor"
       }
     },
     "rust-overlay": {
@@ -282,6 +283,40 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "synatudor": {
+      "inputs": {
+        "synatudor-src": "synatudor-src"
+      },
+      "locked": {
+        "lastModified": 1795258892,
+        "narHash": "sha256-wyAJKay9sPnjVZ5VAsYNq8/9ytR7Obyq1l58rgmj458=",
+        "owner": "lew",
+        "repo": "nixos-06cb-00be-fingerprint-sensor",
+        "rev": "2b071d77be32a5f0c9afef12b0b64b2b8e0781f5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "lew",
+        "repo": "nixos-06cb-00be-fingerprint-sensor",
+        "type": "github"
+      }
+    },
+    "synatudor-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1750148713,
+        "narHash": "sha256-/Uh9O2NahVcFg+lk5DkodECOTIyZZwcPs7OKOepagoQ=",
+        "owner": "Popax21",
+        "repo": "synaTudor",
+        "rev": "31dfdb06107fd1c35c9f9ceae72617e98eccc43a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Popax21",
+        "repo": "synaTudor",
         "type": "github"
       }
     },

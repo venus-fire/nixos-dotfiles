@@ -30,6 +30,7 @@
     ./modules/services.nix            # syncthing, upower, i2pd, meshchatx, freenet, tailscale, udisks2
     ./modules/freenet.nix             # freenet p2p node
     ./modules/hardware.nix            # bluetooth
+    ./modules/fingerprint.nix         # Synaptics 06cb:00be fingerprint reader
     ./modules/nix-settings.nix        # flakes, nix-command
     ./modules/power.nix               # lid close, power management
     ./modules/i2pd.nix                # i2p anonymous overlay network
