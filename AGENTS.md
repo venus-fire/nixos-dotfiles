@@ -13,7 +13,18 @@ comments. `configuration.nix` is the top level system config. `modules/` holds o
 file per concern: boot, display, hardware, locale, networking, i2pd, kali-tools,
 meshchatx, freenet, nix-settings and others. `home/` holds the Home Manager side,
 including `himalaya.nix` and `llm.nix`. `config/` holds dotfiles that get linked,
-for niri, noctalia, little-coder and a zshrc fragment.
+for niri, noctalia, little-coder and a zshrc fragment. `scripts/` holds shell tools
+that Nix wraps into packages or runs from the repo.
+
+Ares (the Hermes desktop client) is a GitHub-released AppImage, outside nixpkgs.
+`home/ares.nix` installs `scripts/ares-release-watch.sh` as `ares-release-watch`
+and runs it on a systemd **user timer** every 30 minutes: it installs a newer
+`Ares-<version>-x86_64.AppImage` into `~/Applications`, verifies it against
+`SHA256SUMS-linux`, repoints the `~/Applications/Ares-AppImage` symlink, and keeps
+one previous build. It needs `gh auth login` once as venus; without it every tick
+exits silently and nothing updates. Output goes to
+`journalctl --user -u ares-release-watch`. Do not add a crontab entry or a copy in
+`~/.local/bin` — two updaters race on the symlink.
 
 Rebuild on the NixOS host:
 
