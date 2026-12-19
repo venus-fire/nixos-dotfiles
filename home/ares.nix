@@ -16,9 +16,11 @@
 #     ~/Applications/Ares-AppImage at it, and keeps one previous build for a
 #     rollback.
 #
-# The symlink is the contract: point a desktop entry's Exec= (or a wrapper
-# script) at ~/Applications/Ares-AppImage and every future release is picked
-# up with no edit and no rebuild.
+# The symlink is the contract: a desktop entry's Exec= (or a wrapper script)
+# points at ~/Applications/Ares-AppImage, so every future release is picked up
+# with no edit and no rebuild. This module owns that whole chain — launcher
+# (scripts/ares-appimage.sh), desktop entry, icon, and the app-scoped emoji
+# fontconfig fix in config/ares/fonts.conf.
 #
 # ONE-TIME SETUP on the host: the script needs a GitHub token for the private
 # -release API path or the public one. Run `gh auth login` once as venus, or
@@ -58,7 +60,43 @@ let
   envFile = "${config.home.homeDirectory}/.config/ares-release-watch.env";
 in
 {
-  home.packages = [ watcher ];
+  home.packages = [
+    watcher
+    # Emoji fallback: the fonts.conf below rejects Noto Color Emoji's COLRv1
+    # build, and Twemoji is what Skia can colour. Without this the AppImage gets
+    # no emoji at all on a fresh machine.
+    pkgs.twemoji-color-font
+  ];
+
+  # ---- Launcher + desktop integration -------------------------------------
+  # Everything below points at ~/.local/bin/ares-appimage.sh, which execs the
+  # stable ~/Applications/Ares-AppImage symlink. That indirection is the whole
+  # point: a new release is picked up by the timer with no edit and no rebuild.
+  #
+  # Executable bit matters — home-manager copies the file into the store and
+  # links it, and a non-executable link is a dead desktop entry.
+  home.file.".local/bin/ares-appimage.sh" = {
+    source = ../scripts/ares-appimage.sh;
+    executable = true;
+  };
+
+  # Emoji fix, scoped to this app only (see config/ares/fonts.conf).
+  xdg.configFile."ares/fonts.conf".source = ../config/ares/fonts.conf;
+
+  # Icon is vendored from the AppImage (256x256 RGBA); Icon= in the desktop
+  # entry resolves it by name from the hicolor theme.
+  xdg.dataFile."icons/hicolor/256x256/apps/com.hermesagent.ares.png".source =
+    ../config/ares/ares-icon.png;
+
+  xdg.dataFile."applications/com.hermesagent.ares.desktop".source =
+    ../config/ares/com.hermesagent.ares.desktop;
+
+  # hermes:// links open in Ares. Requires mimeApps management to be on;
+  # enable = true is idempotent, so this cannot clash with another module.
+  xdg.mimeApps = {
+    enable = true;
+    defaultApplications."x-scheme-handler/hermes" = "com.hermesagent.ares.desktop";
+  };
 
   systemd.user.services.ares-release-watch = {
     Unit = {

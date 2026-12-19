@@ -26,6 +26,15 @@ exits silently and nothing updates. Output goes to
 `journalctl --user -u ares-release-watch`. Do not add a crontab entry or a copy in
 `~/.local/bin` — two updaters race on the symlink.
 
+The same module owns desktop integration: `scripts/ares-appimage.sh` (installed to
+`~/.local/bin`, execs the stable symlink), `config/ares/com.hermesagent.ares.desktop`,
+a vendored 256px icon, and `config/ares/fonts.conf` — an app-scoped fontconfig that
+rejects the **Noto Color Emoji** family so Flutter/Skia falls back to Twemoji
+(CBDT), which it can colour; COLRv1 comes out as white outlines otherwise. The rule
+rejects by family, not by file path, so it holds on both Bazzite and NixOS.
+`pkgs.twemoji-color-font` is pulled in for that fallback. `hermes://` links are
+registered to the desktop entry via `xdg.mimeApps`.
+
 Rebuild on the NixOS host:
 
 ```sh

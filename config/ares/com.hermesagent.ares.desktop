@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Ares
+GenericName=Hermes Client
+Comment=Client for Hermes Agent (AppImage build)
+# Exec goes through the launcher so the COLRv1 emoji fix applies; the launcher
+# execs the stable ~/Applications/Ares-AppImage symlink that the updater
+# repoints. Neither path needs editing when a new release lands.
+Exec=/home/venus/.local/bin/ares-appimage.sh %u
+TryExec=/home/venus/.local/bin/ares-appimage.sh
+Icon=com.hermesagent.ares
+Terminal=false
+Categories=Network;Chat;InstantMessaging;
+Keywords=hermes;ares;chat;agent;
+StartupWMClass=com.hermesagent.ares
+StartupNotify=true
+MimeType=x-scheme-handler/hermes;
