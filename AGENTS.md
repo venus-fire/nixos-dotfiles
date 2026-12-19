@@ -31,6 +31,20 @@ nixos-rebuild build --flake .#venus
 
 `flake.lock` is generated. Change inputs with `nix flake update`, not by hand.
 
+Runtime state that a rebuild cannot own: noctalia's Settings UI writes
+`~/.local/state/noctalia/settings.toml` and installs plugins under
+`~/.local/state/noctalia/plugins/`. Neither can be symlinked (temp+rename writes
+replace a symlink). `noctalia-backup` snapshots both into `config/noctalia/`, and
+`home/noctalia.nix` seeds them back on the first activation where the live file is
+missing, so a fresh clone starts from the snapshot instead of stock defaults.
+Going forward the direction of the copy is snapshot-from-live; the seed only
+ever fires when the live path does not exist.
+
+Noctalia's theme templates in `config/noctalia/config.toml` point at
+`~/dev/noctalia-firefox-template` and `~/dev/noctalia-templates`, which are not in
+this repo. A new machine gets those blocks with dead `input_path`s until the
+directories are copied over — check them with `ls` after a fresh clone.
+
 Never run `nixos-rebuild` here. There is no NixOS to rebuild and no root on this
 host that could apply it.
 

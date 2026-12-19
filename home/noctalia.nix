@@ -1,5 +1,14 @@
-{ inputs, ... }:
+{ inputs, config, lib, ... }:
 
+let
+  repo = "/home/venus/Documents/nixos-dotfiles";
+
+  # Snapshots written by `noctalia-backup` (scripts/noctalia-backup.sh).
+  settingsSnapshot = "${repo}/config/noctalia/settings.toml";
+  pluginsSnapshot = "${repo}/config/noctalia/plugins";
+
+  stateDir = "${config.xdg.stateHome}/noctalia";
+in
 {
   imports = [ inputs.noctalia.homeModules.default ];
 
@@ -23,4 +32,30 @@
     # generates ~/.config/noctalia/config.toml (still overridable at runtime).
     settings = { };
   };
+
+  # ---- Fresh-machine restore of runtime state --------------------------------
+  # settings.toml and plugins/ live under ~/.local/state and are never touched
+  # by a rebuild, so a fresh clone starts noctalia on built-in defaults — the
+  # customizations are in config/noctalia/, but nothing copied them into place.
+  #
+  # This seeds them once, on the first activation where the live file is
+  # missing. After that the live file always wins: the Settings UI rewrites it
+  # with temp+rename, so it must never be a symlink and must never be
+  # overwritten by a rebuild. Refresh the snapshot with `noctalia-backup`,
+  # never the other way round.
+  home.activation.noctaliaRestoreState =
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      state="${stateDir}"
+
+      if [ ! -e "$state/settings.toml" ] && [ -f "${settingsSnapshot}" ]; then
+        mkdir -p "$state"
+        cp -f "${settingsSnapshot}" "$state/settings.toml"
+        echo "noctalia: seeded settings.toml from the dotfiles snapshot"
+      fi
+
+      if [ -d "${pluginsSnapshot}" ]; then
+        mkdir -p "$state/plugins"
+        cp -R -n "${pluginsSnapshot}/." "$state/plugins/" || true
+      fi
+    '';
 }

@@ -19,7 +19,9 @@
   # layer). The Settings UI writes ~/.local/state/noctalia/settings.toml
   # atomically (temp+rename), which would silently replace a symlink — never
   # symlink that file. Snapshot it into the repo instead with
-  # `noctalia-backup` (see scripts/noctalia-backup.sh).
+  # `noctalia-backup` (see scripts/noctalia-backup.sh), and seed it back onto a
+  # machine that has none with home.activation.noctaliaRestoreState in
+  # home/noctalia.nix.
 
   xdg.configFile."niri/config.kdl".source =
     config.lib.file.mkOutOfStoreSymlink "/home/venus/Documents/nixos-dotfiles/config/niri/config.kdl";

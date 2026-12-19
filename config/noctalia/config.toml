@@ -16,6 +16,10 @@
 # Files: /home/venus/dev/noctalia-firefox-template/
 # Remove this block once the template is merged upstream and enabled via
 # Settings -> Templates -> Browse Templates -> firefox.
+#
+# WARNING: every input_path below points at ~/dev/noctalia-*, which is NOT in
+# this repo. A fresh clone gets config.toml with dead template entries until
+# those directories are copied back; see AGENTS.md.
 [theme.templates.user.firefox_chrome]
 input_path = "/home/venus/dev/noctalia-firefox-template/firefox-userChrome.css"
 output_path = "$XDG_CACHE_HOME/noctalia/firefox/firefox-userChrome.css"

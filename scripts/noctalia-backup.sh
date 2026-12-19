@@ -1,20 +1,24 @@
 #!/usr/bin/env bash
 # =============================================================================
-# noctalia-backup.sh — snapshot noctalia's live Settings UI state into the repo
+# noctalia-backup.sh — snapshot noctalia's live runtime state into the repo
 # =============================================================================
-# Noctalia v5 keeps runtime settings (written by the Settings UI) in
-# ~/.local/state/noctalia/settings.toml. That file is deliberately NOT
-# symlinked into the repo (atomic temp+rename writes would replace the symlink
-# with a real file), so this script snapshots the merged user config into the
-# dotfiles repo:
+# Noctalia v5 keeps runtime state (written by the Settings UI, not by a
+# rebuild) under ~/.local/state/noctalia. Two things are snapshotted here:
 #
-#   config/noctalia/settings.toml
+#   config/noctalia/settings.toml   merged settings, from `config export merged`
+#   config/noctalia/plugins/        installed plugins (~/.local/state/noctalia/plugins)
+#
+# Neither is symlinked into the repo, deliberately: noctalia rewrites
+# settings.toml with temp+rename (which replaces a symlink with a real file),
+# and plugins are managed by `noctalia msg plugins`. So the repo carries a
+# snapshot, and home/noctalia.nix seeds the live paths from it on a machine
+# that has none (fresh clone).
 #
 # Usage:
-#   noctalia-backup                       # snapshot from the checkout
-#   NOCTALIA_REPO=/path/to/repo noctalia-backup   # override repo location
+#   noctalia-backup                                # snapshot from the checkout
+#   NOCTALIA_REPO=/path/to/repo noctalia-backup    # override repo location
 #
-# After running: git add config/noctalia/settings.toml && git commit
+# After running: git add -A config/noctalia && git commit
 # =============================================================================
 
 set -euo pipefail
@@ -32,5 +36,20 @@ mkdir -p "$(dirname "$OUT")"
 noctalia config export merged > "$OUT"
 
 echo "snapshotted noctalia settings -> $OUT ($(wc -l < "$OUT") lines)"
+
+# Plugins: copy the whole tree so behaviour matches the settings that reference
+# them. Clear the destination first so a removed plugin disappears from git.
+PLUGINS="$REPO/config/noctalia/plugins"
+SRC_PLUGINS="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/plugins"
+
+if [ -d "$SRC_PLUGINS" ]; then
+  rm -rf "$PLUGINS"
+  mkdir -p "$PLUGINS"
+  cp -R "$SRC_PLUGINS/." "$PLUGINS/"
+  echo "snapshotted noctalia plugins -> $PLUGINS ($(find "$PLUGINS" -type f | wc -l) files)"
+else
+  echo "no plugins dir at $SRC_PLUGINS — skipped"
+fi
+
 echo "review:  noctalia config validate $OUT"
-echo "commit:  git add config/noctalia/settings.toml && git commit -m 'update noctalia settings'"
+echo "commit:  git add -A config/noctalia && git commit -m 'update noctalia state'"
