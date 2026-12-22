@@ -41,6 +41,15 @@ as white outlines otherwise. The rule rejects by family, not by file path, so it
 holds on both Bazzite and NixOS. `pkgs.twemoji-color-font` is pulled in for that
 fallback.
 
+The window is deliberately **frameless**: the app's own `my_application.cc` builds
+a `GtkHeaderBar` and installs it with `gtk_window_set_titlebar()`, so every launch
+got an "Ares + ✕" strip above Flutter's surface. `GTK_CSD=0` cannot remove it (it
+only suppresses decorations GTK adds itself), so `pkgs/ares/no-csd-titlebar.c` is
+preloaded via `--suffix LD_PRELOAD` and makes that call a no-op; GTK then draws
+nothing and niri draws no server-side decorations. Pass `removeTitlebar = false`
+to get the titlebar back — note that also means no ✕ button, so close with the
+compositor binding.
+
 Rebuild on the NixOS host:
 
 ```sh

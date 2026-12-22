@@ -40,6 +40,15 @@
 # FONTCONFIG_FILE (optional): Flutter's Skia renders COLRv1 emoji transparently,
 # so the dotfiles pass a fontconfig that rejects that family. Set it to a
 # fonts.conf path to have the wrapper export FONTCONFIG_FILE for this app only.
+#
+# TITLEBAR: the app's own my_application.cc builds a GtkHeaderBar and installs it
+# with gtk_window_set_titlebar(), so every launch gets a client-side title strip
+# ("Ares" + close button) on top of Flutter's surface. GTK_CSD=0 does not touch
+# it — that only suppresses the decorations GTK adds itself. removeTitlebar
+# therefore preloads a 6-line shim (./no-csd-titlebar.c) that makes
+# gtk_window_set_titlebar a no-op; GTK then draws nothing and, on a compositor
+# that draws no server-side decorations either (niri), the window is frameless.
+# Set removeTitlebar = false to get the titlebar back.
 { lib
 , stdenv
 , fetchurl
@@ -78,8 +87,9 @@
 , zlib
   # opened at runtime, never in NEEDED — gives Flutter a working libGL
 , libGL
-  # wrapper option, see header
+  # wrapper options, see header
 , fontsConf ? null
+, removeTitlebar ? true
 }:
 
 stdenv.mkDerivation (finalAttrs: {
@@ -137,6 +147,16 @@ stdenv.mkDerivation (finalAttrs: {
   # engine dumps core if its sections are rewritten.
   dontStrip = true;
 
+  # LD_PRELOAD shim that makes gtk_window_set_titlebar() a no-op. Compiled with
+  # the stdenv's own cc — it is six lines, no configure, no autotools.
+  buildPhase = ''
+    runHook preBuild
+  '' + lib.optionalString removeTitlebar ''
+    $CC -shared -fPIC -O2 -o libares-no-csd-titlebar.so ${./no-csd-titlebar.c}
+  '' + ''
+    runHook postBuild
+  '';
+
   # The bundle is shipped flat (ares, ares-pty, data/, lib/, share/) and its
   # launcher finds data/ and lib/ by $ORIGIN, so it must stay together.
   installPhase = ''
@@ -146,9 +166,15 @@ stdenv.mkDerivation (finalAttrs: {
     cp -r ares ares-pty data lib $out/lib/ares/
     chmod +x $out/lib/ares/ares $out/lib/ares/ares-pty
 
+    ${lib.optionalString removeTitlebar ''
+      install -Dm644 libares-no-csd-titlebar.so $out/lib/libares-no-csd-titlebar.so
+    ''}
+
     mkdir -p $out/bin
     makeWrapper $out/lib/ares/ares $out/bin/ares \
-      ${lib.optionalString (fontsConf != null) "--set FONTCONFIG_FILE ${fontsConf}"}
+      ${lib.optionalString (fontsConf != null) "--set FONTCONFIG_FILE ${fontsConf}"} \
+      ${lib.optionalString removeTitlebar
+        "--suffix LD_PRELOAD : $out/lib/libares-no-csd-titlebar.so"}
 
     # Desktop entry and hicolor icons travel with the bundle; Exec=ares %u
     # matches the wrapper above, so no rewriting is needed.
