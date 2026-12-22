@@ -333,6 +333,29 @@
       hermes = inputs.hermes-agent.packages.${final.system}.default.override {
         extraDependencyGroups = [ "exa" ];
       };
+
+      # Ares desktop client: the upstream Flutter bundle from the release
+      # tarball, patched into the store. No AppImage, no FUSE, no mutable
+      # ~/Applications copy — see pkgs/ares/default.nix for the reasoning.
+      ares = final.callPackage ./pkgs/ares { };
     });
+
+    # -------------------------------------------------------------------------
+    # packages.x86_64-linux — build a single package without a system rebuild
+    # -------------------------------------------------------------------------
+    #   nix build .#ares && ./result/bin/ares
+    #   nix run .#ares
+    # The same attr is what a `nix-profile` install would pick up.
+    packages.x86_64-linux =
+      let
+        pkgs = import nixpkgs {
+          system = "x86_64-linux";
+          config.allowUnfree = true;
+          overlays = [ self.overlays.default ];
+        };
+      in
+      {
+        ares = pkgs.ares;
+      };
   };  # <-- end of outputs
 }  # <-- end of the flake

@@ -16,24 +16,30 @@ including `himalaya.nix` and `llm.nix`. `config/` holds dotfiles that get linked
 for niri, noctalia, little-coder and a zshrc fragment. `scripts/` holds shell tools
 that Nix wraps into packages or runs from the repo.
 
-Ares (the Hermes desktop client) is a GitHub-released AppImage, outside nixpkgs.
-`home/ares.nix` installs `scripts/ares-release-watch.sh` as `ares-release-watch`
-and runs it on a systemd **user timer** every 30 minutes: it installs a newer
-`Ares-<version>-x86_64.AppImage` into `~/Applications`, verifies it against
-`SHA256SUMS-linux`, repoints the `~/Applications/Ares-AppImage` symlink, and keeps
-one previous build. It needs `gh auth login` once as venus; without it every tick
-exits silently and nothing updates. Output goes to
-`journalctl --user -u ares-release-watch`. Do not add a crontab entry or a copy in
-`~/.local/bin` — two updaters race on the symlink.
+Ares (the Hermes desktop client) is released on GitHub, outside nixpkgs. It ships
+both an AppImage and a plain `ares-<version>-linux-x86_64.tar.gz`; **the tarball is
+what we package**, because an AppImage mounts a squashfs through FUSE at every
+launch and its extract-and-run fallback dies on a noexec `/tmp`.
+`pkgs/ares/default.nix` fetches that tarball (hash taken from upstream's
+`SHA256SUMS-linux`), unpacks the Flutter bundle, and patches the ELF
+interpreter/RUNPATH into the store with `autoPatchelfHook`. `home/ares.nix`
+installs `pkgs.ares` with `fontsConf = config/ares/fonts.conf` and registers
+`hermes://` through `xdg.mimeApps`. The bundle's own `.desktop` and hicolor icons
+are installed by the package, so the repo keeps no copy of either. `nix build .#ares`
+builds it standalone; updating is a version+hash bump per the derivation header.
 
-The same module owns desktop integration: `scripts/ares-appimage.sh` (installed to
-`~/.local/bin`, execs the stable symlink), `config/ares/com.hermesagent.ares.desktop`,
-a vendored 256px icon, and `config/ares/fonts.conf` — an app-scoped fontconfig that
-rejects the **Noto Color Emoji** family so Flutter/Skia falls back to Twemoji
-(CBDT), which it can colour; COLRv1 comes out as white outlines otherwise. The rule
-rejects by family, not by file path, so it holds on both Bazzite and NixOS.
-`pkgs.twemoji-color-font` is pulled in for that fallback. `hermes://` links are
-registered to the desktop entry via `xdg.mimeApps`.
+Two dependency facts worth keeping: `libdartjni.so` links `libjvm.so`, which lives
+under `${jre_headless}/lib/openjdk/lib/server` — outside autoPatchelfHook's default
+search path, so the derivation adds it in `preFixup` — and the bundled
+`libwebrtc.so` / `libaudioplayers_linux_plugin.so` pull libgbm, libdrm, libX* and
+gstreamer app/base.
+
+`config/ares/fonts.conf` is an app-scoped fontconfig, exported by the package's
+wrapper as `FONTCONFIG_FILE`: it rejects the **Noto Color Emoji** family so
+Flutter/Skia falls back to Twemoji (CBDT), which it can colour — COLRv1 comes out
+as white outlines otherwise. The rule rejects by family, not by file path, so it
+holds on both Bazzite and NixOS. `pkgs.twemoji-color-font` is pulled in for that
+fallback.
 
 Rebuild on the NixOS host:
 

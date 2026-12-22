@@ -20,7 +20,7 @@
     ./nicotine.nix           # Nicotine+ with AirVPN WireGuard binding
     ./himalaya.nix           # himalaya CLI email client (Gmail) + pass store
     ./hermes.nix             # Hermes gateway as a systemd user unit (declarative)
-    ./ares.nix               # Ares AppImage auto-updater (systemd user timer)
+    ./ares.nix               # Ares desktop client (packaged from release tarball)
     ./llm.nix                # little-coder + mainline llama.cpp (Vulkan); self-gating
   ];
 
