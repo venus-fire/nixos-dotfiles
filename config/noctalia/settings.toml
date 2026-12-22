@@ -34,38 +34,95 @@ enabled = true
 [desktop_widgets]
 enabled = false
 
+[idle]
+behavior_order = [ "lock", "screen-off", "lock-and-suspend" ]
+pre_action_fade_seconds = 10
+
+    [idle.behavior.lock]
+    action = "lock"
+    enabled = true
+    timeout = 600.0
+
+    [idle.behavior.lock-and-suspend]
+    action = "lock_and_suspend"
+    enabled = true
+    timeout = 900.0
+
+    [idle.behavior.screen-off]
+    action = "screen_off"
+    enabled = true
+    timeout = 660.0
+
 [location]
-auto_locate = true
+address = "portland or"
 
 [lockscreen_widgets]
 enabled = false
 schema_version = 2
-widget_order = [ "lockscreen-login-box@eDP-1" ]
+widget_order = [ "lockscreen-login-box@DP-3", "lockscreen-login-box@eDP-1" ]
 
     [lockscreen_widgets.grid]
     cell_size = 16
     major_interval = 4
     visible = true
 
-    [lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
-    box_height = 70.0
-    box_width = 400.0
-    cx = 768.0
-    cy = 745.0
-    output = "eDP-1"
+    [lockscreen_widgets.widget."lockscreen-login-box@DP-3"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 960.0
+    cy = 898.0
+    output = "DP-3"
+    placement_height = 0.0
+    placement_width = 0.0
     rotation = 0.0
     type = "login_box"
 
-        [lockscreen_widgets.widget."lockscreen-login-box@eDP-1".settings]
-        background_color = "surface_variant"
+        [lockscreen_widgets.widget."lockscreen-login-box@DP-3".settings]
+        background_color = "surface_container"
         background_opacity = 0.88
         background_radius = 12.0
         center_password_text = false
         input_opacity = 1.0
         input_radius = 6.0
+        layout = "regular"
         show_caps_lock = true
         show_keyboard_layout = true
         show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
+    box_height = 196.0
+    box_width = 720.0
+    cx = 768.0
+    cy = 745.0
+    output = "eDP-1"
+    placement_height = 864.0
+    placement_width = 1536.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@eDP-1".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
 
 [nightlight]
 enabled = true
@@ -80,12 +137,42 @@ password_style = "random"
 screen_time_enabled = true
 
 [theme]
+custom_palette = "wallpaper-doll-rb"
 source = "wallpaper"
-wallpaper_scheme = "dysfunctional"
+wallpaper_scheme = "vibrant"
 
     [theme.templates]
     builtin_ids = [ "gtk3", "gtk4", "kcolorscheme", "kitty", "niri", "qt", "starship" ]
-    community_ids = [ "obsidian", "fuzzel", "prismlauncher", "steam", "yazi" ]
+    community_ids = [ "obsidian", "prismlauncher", "steam", "fuzzel", "yazi" ]
+
+        [theme.templates.user.firefox_chrome]
+        input_path = "/home/venus/dev/noctalia-firefox-template/firefox-userChrome.css"
+        output_path = "$XDG_CACHE_HOME/noctalia/firefox/firefox-userChrome.css"
+        post_hook = "bash /home/venus/dev/noctalia-firefox-template/apply.sh"
+
+        [theme.templates.user.firefox_content]
+        input_path = "/home/venus/dev/noctalia-firefox-template/firefox-userContent.css"
+        output_path = "$XDG_CACHE_HOME/noctalia/firefox/firefox-userContent.css"
+        post_hook = "bash /home/venus/dev/noctalia-firefox-template/apply.sh"
+
+        [theme.templates.user.hermes]
+        input_path = "/home/venus/Documents/nixos-dotfiles/config/noctalia/templates/hermes.yaml"
+        output_path = "~/.hermes/skins/noctalia.yaml"
+
+        [theme.templates.user.librewolf_chrome]
+        input_path = "/home/venus/dev/noctalia-templates/librewolf/librewolf-userChrome.css"
+        output_path = "$XDG_CACHE_HOME/noctalia/librewolf/librewolf-userChrome.css"
+        post_hook = "bash /home/venus/dev/noctalia-templates/librewolf/apply.sh"
+
+        [theme.templates.user.librewolf_content]
+        input_path = "/home/venus/dev/noctalia-templates/librewolf/librewolf-userContent.css"
+        output_path = "$XDG_CACHE_HOME/noctalia/librewolf/librewolf-userContent.css"
+        post_hook = "bash /home/venus/dev/noctalia-templates/librewolf/apply.sh"
+
+        [theme.templates.user.ungoogled_chromium]
+        input_path = "/home/venus/dev/noctalia-templates/ungoogled-chromium/manifest.json"
+        output_path = "$XDG_CACHE_HOME/noctalia/ungoogled-chromium/theme/manifest.json"
+        post_hook = "bash /home/venus/dev/noctalia-templates/ungoogled-chromium/apply.sh"
 
 [wallpaper]
 directory = "/home/venus/Pictures/Wallpapers"
@@ -95,6 +182,12 @@ directory = "/home/venus/Pictures/Wallpapers"
 
     [wallpaper.last]
     path = "/home/venus/Pictures/Wallpapers/wallpaper_doll.jpg"
+
+[weather]
+unit = "imperial"
+
+[widget.battery]
+label_content = "time"
 
 [widget.clock]
 anchor = true
