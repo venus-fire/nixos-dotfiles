@@ -41,8 +41,14 @@ in
   # This seeds them once, on the first activation where the live file is
   # missing. After that the live file always wins: the Settings UI rewrites it
   # with temp+rename, so it must never be a symlink and must never be
-  # overwritten by a rebuild. Refresh the snapshot with `noctalia-backup`,
-  # never the other way round.
+  # overwritten by a rebuild. Refresh the snapshot with `noctalia-backup`.
+  #
+  # Consequence worth knowing: on a machine that already has a live
+  # settings.toml — every machine except a brand-new one — pulling the repo
+  # changes nothing here. Going the other way is deliberate:
+  #   scripts/noctalia-backup.sh --restore    (`noctalia-restore` alias)
+  # which backs up the live file, validates the snapshot, and copies it in; the
+  # running shell has to be restarted for it to take effect.
   home.activation.noctaliaRestoreState =
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       state="${stateDir}"

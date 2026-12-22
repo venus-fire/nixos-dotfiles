@@ -5,8 +5,11 @@
     enable = true;
     shellAliases = {
       btw = "echo i use nixos, btw";
-      # snapshot noctalia Settings UI state into the repo — see scripts/noctalia-backup.sh
+      # snapshot noctalia Settings UI state into the repo, or apply the snapshot
+      # to THIS machine (the case a plain pull does not cover) — see the script
       noctalia-backup = "~/Documents/nixos-dotfiles/scripts/noctalia-backup.sh";
+      noctalia-restore = "~/Documents/nixos-dotfiles/scripts/noctalia-backup.sh --restore";
+      noctalia-state-diff = "~/Documents/nixos-dotfiles/scripts/noctalia-backup.sh --status";
       # yt-dlp captions -> OpenRouter free-model summary — see scripts/yt-summarize.sh
       yt-summarize = "~/Documents/nixos-dotfiles/scripts/yt-summarize.sh";
     };

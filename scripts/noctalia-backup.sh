@@ -1,24 +1,36 @@
 #!/usr/bin/env bash
 # =============================================================================
-# noctalia-backup.sh — snapshot noctalia's live runtime state into the repo
+# noctalia-backup.sh — move noctalia runtime state between the repo and a machine
 # =============================================================================
-# Noctalia v5 keeps runtime state (written by the Settings UI, not by a
-# rebuild) under ~/.local/state/noctalia. Two things are snapshotted here:
+# Noctalia keeps runtime state (written by the Settings UI, not by a rebuild)
+# under ~/.local/state/noctalia. Two things travel:
 #
 #   config/noctalia/settings.toml   merged settings, from `config export merged`
-#   config/noctalia/plugins/        installed plugins (~/.local/state/noctalia/plugins/materialized)
+#   config/noctalia/plugins/        installed plugins (…/plugins/materialized)
 #
 # Neither is symlinked into the repo, deliberately: noctalia rewrites
 # settings.toml with temp+rename (which replaces a symlink with a real file),
 # and plugins are managed by `noctalia msg plugins`. So the repo carries a
-# snapshot, and home/noctalia.nix seeds the live paths from it on a machine
-# that has none (fresh clone).
+# SNAPSHOT.
+#
+# home/noctalia.nix seeds the live paths from that snapshot, but ONLY on a
+# machine that has no settings.toml yet — the live file always wins afterwards,
+# because the Settings UI owns it and a rebuild must never clobber GUI edits.
+#
+# That is why `--restore` exists: on a machine that already has a live
+# settings.toml (every machine but a brand-new one), pulling the repo changes
+# nothing. --restore applies the snapshot deliberately, keeping a timestamped
+# backup of what it replaced.
 #
 # Usage:
-#   noctalia-backup                                # snapshot from the checkout
-#   NOCTALIA_REPO=/path/to/repo noctalia-backup    # override repo location
+#   noctalia-backup                 # snapshot this machine -> repo  (then commit)
+#   noctalia-backup --restore       # repo snapshot -> this machine
+#   noctalia-backup --status        # compare the two sides, write nothing
 #
-# After running: git add -A config/noctalia && git commit
+#   NOCTALIA_REPO=/path/to/repo     # override the checkout
+#   XDG_STATE_HOME=/path            # override the state root (used by tests)
+#
+# After a snapshot: git add -A config/noctalia && git commit
 # =============================================================================
 
 set -euo pipefail
@@ -30,29 +42,111 @@ if [ ! -f "$REPO/flake.nix" ]; then
   exit 1
 fi
 
-OUT="$REPO/config/noctalia/settings.toml"
-mkdir -p "$(dirname "$OUT")"
+SNAPSHOT_SETTINGS="$REPO/config/noctalia/settings.toml"
+SNAPSHOT_PLUGINS="$REPO/config/noctalia/plugins"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia"
+LIVE_SETTINGS="$STATE/settings.toml"
+LIVE_PLUGINS="$STATE/plugins"
 
-noctalia config export merged > "$OUT"
+mode="${1:-}"
 
-echo "snapshotted noctalia settings -> $OUT ($(wc -l < "$OUT") lines)"
+# noctalia holds settings in memory and rewrites settings.toml on the next
+# settings change, so a restore under a running shell can be undone silently.
+# Matching is awkward: the binary runs as `.noctalia-wrapp` (comm) inside a
+# store path ending in `-noctalia-<version>/bin/noctalia`, so neither a plain
+# name match nor a bare `noctalia` pattern finds it. Check all three spellings —
+# reporting "not running" wrongly is what makes a restore get clobbered later.
+shell_running() {
+  local uid
+  uid=$(id -u)
+  pgrep -u "$uid" -x noctalia >/dev/null 2>&1 && return 0
+  pgrep -u "$uid" -x '.noctalia-wrapp' >/dev/null 2>&1 && return 0
+  pgrep -u "$uid" -f -- '-noctalia-[0-9.]+/bin/noctalia' >/dev/null 2>&1
+}
+
+# ---- --status ---------------------------------------------------------------
+if [ "$mode" = "--status" ]; then
+  printf 'repo snapshot : %s\n' "$(ls -l --time-style=+%Y-%m-%d\ %H:%M "$SNAPSHOT_SETTINGS" 2>/dev/null | awk '{print $6" "$7" ("$5" bytes)"}' || echo missing)"
+  printf 'live state    : %s\n' "$(ls -l --time-style=+%Y-%m-%d\ %H:%M "$LIVE_SETTINGS" 2>/dev/null | awk '{print $6" "$7" ("$5" bytes)"}' || echo missing)"
+  if [ -f "$LIVE_SETTINGS" ] && cmp -s "$SNAPSHOT_SETTINGS" "$LIVE_SETTINGS"; then
+    echo "identical — nothing to restore"
+  elif [ -f "$LIVE_SETTINGS" ]; then
+    echo "they differ; the live file wins at runtime. Run --restore to apply the snapshot."
+  else
+    echo "no live settings yet; a rebuild (home/noctalia.nix seeding) will install the snapshot."
+  fi
+  exit 0
+fi
+
+# ---- --restore --------------------------------------------------------------
+if [ "$mode" = "--restore" ]; then
+  [ -f "$SNAPSHOT_SETTINGS" ] || { echo "error: no snapshot at $SNAPSHOT_SETTINGS" >&2; exit 1; }
+
+  # A snapshot that does not validate would leave the shell unbootable-looking on
+  # next start, so check before touching anything.
+  if command -v noctalia >/dev/null 2>&1; then
+    if ! noctalia config validate "$SNAPSHOT_SETTINGS" >/dev/null 2>&1; then
+      echo "error: the snapshot does not validate; not restoring" >&2
+      noctalia config validate "$SNAPSHOT_SETTINGS" >&2 || true
+      exit 1
+    fi
+  fi
+
+  mkdir -p "$STATE"
+
+  if [ -f "$LIVE_SETTINGS" ]; then
+    backup="$LIVE_SETTINGS.bak-$(date +%Y%m%d-%H%M%S)"
+    cp -f "$LIVE_SETTINGS" "$backup"
+    echo "kept the live file: $backup"
+  fi
+
+  cp -f "$SNAPSHOT_SETTINGS" "$LIVE_SETTINGS"
+  echo "restored settings -> $LIVE_SETTINGS ($(wc -l < "$LIVE_SETTINGS") lines)"
+
+  if [ -d "$SNAPSHOT_PLUGINS/materialized" ]; then
+    mkdir -p "$LIVE_PLUGINS"
+    cp -R "$SNAPSHOT_PLUGINS/." "$LIVE_PLUGINS/"
+    echo "restored plugins  -> $LIVE_PLUGINS ($(find "$LIVE_PLUGINS" -type f | wc -l) files)"
+  fi
+
+  if shell_running; then
+    cat >&2 <<'EOF'
+
+noctalia is running. It keeps settings in memory and rewrites settings.toml on
+the next settings change, which would undo this restore. Log out and back in
+(`noctalia msg session logout`) so the restored file is what the shell starts on.
+EOF
+  else
+    echo "noctalia is not running — the next start uses the restored file."
+  fi
+  exit 0
+fi
+
+if [ -n "$mode" ]; then
+  echo "error: unknown option '$mode' (expected --restore, --status, or nothing)" >&2
+  exit 2
+fi
+
+# ---- snapshot (default) -----------------------------------------------------
+mkdir -p "$(dirname "$SNAPSHOT_SETTINGS")"
+
+noctalia config export merged > "$SNAPSHOT_SETTINGS"
+
+echo "snapshotted noctalia settings -> $SNAPSHOT_SETTINGS ($(wc -l < "$SNAPSHOT_SETTINGS") lines)"
 
 # Plugins: snapshot only the materialized (installed) plugin tree. plugins/
 # sources/ is just a cache of upstream registry clones — it carries its own .git
 # per source and would drag megabytes of git objects into the dotfiles repo, so
 # it is deliberately skipped; noctalia re-fetches it on demand.
 # Clear the destination first so a removed plugin disappears from git.
-PLUGINS="$REPO/config/noctalia/plugins"
-SRC_PLUGINS="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/plugins"
-
-if [ -d "$SRC_PLUGINS/materialized" ]; then
-  rm -rf "$PLUGINS"
-  mkdir -p "$PLUGINS"
-  cp -R "$SRC_PLUGINS/materialized" "$PLUGINS/materialized"
-  echo "snapshotted noctalia plugins -> $PLUGINS ($(find "$PLUGINS" -type f | wc -l) files)"
+if [ -d "$LIVE_PLUGINS/materialized" ]; then
+  rm -rf "$SNAPSHOT_PLUGINS"
+  mkdir -p "$SNAPSHOT_PLUGINS"
+  cp -R "$LIVE_PLUGINS/materialized" "$SNAPSHOT_PLUGINS/materialized"
+  echo "snapshotted noctalia plugins -> $SNAPSHOT_PLUGINS ($(find "$SNAPSHOT_PLUGINS" -type f | wc -l) files)"
 else
-  echo "no plugins dir at $SRC_PLUGINS — skipped"
+  echo "no plugins dir at $LIVE_PLUGINS — skipped"
 fi
 
-echo "review:  noctalia config validate $OUT"
+echo "review:  noctalia config validate $SNAPSHOT_SETTINGS"
 echo "commit:  git add -A config/noctalia && git commit -m 'update noctalia state'"

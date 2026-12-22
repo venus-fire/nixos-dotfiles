@@ -72,8 +72,13 @@ Runtime state that a rebuild cannot own: noctalia's Settings UI writes
 replace a symlink). `noctalia-backup` snapshots both into `config/noctalia/`, and
 `home/noctalia.nix` seeds them back on the first activation where the live file is
 missing, so a fresh clone starts from the snapshot instead of stock defaults.
-Going forward the direction of the copy is snapshot-from-live; the seed only
-ever fires when the live path does not exist.
+The default direction of the copy is snapshot-from-live, and the seed only ever
+fires when the live path does not exist — which is why pulling the repo onto a
+machine that has already run noctalia changes nothing. That case is explicit:
+`noctalia-restore` (`scripts/noctalia-backup.sh --restore`) backs up the live
+file, validates the snapshot, copies settings and plugins in, and warns that the
+running shell must be restarted because it rewrites settings.toml from memory.
+`noctalia-state-diff` (`--status`) compares the two sides without writing.
 
 Noctalia's theme templates in `config/noctalia/config.toml` point at
 `~/dev/noctalia-firefox-template` and `~/dev/noctalia-templates`, which are not in
