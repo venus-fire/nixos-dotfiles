@@ -48,11 +48,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1796069059,
-        "narHash": "sha256-PoJp1RVDjAEHTv/i5BkxybAWQxPUlwnPxndlhMeRU0M=",
+        "lastModified": 1797900244,
+        "narHash": "sha256-M58RJQPPv+pSteWl+SeIlA9IgBgFP4o7BUVoG6M6wS8=",
         "owner": "freenet",
         "repo": "freenet-core",
-        "rev": "9eedc64c2c30a6275898da0b413710784b5e90dc",
+        "rev": "a6b342e693bd11fc8abb2f2173638898f60815f3",
         "type": "github"
       },
       "original": {
@@ -84,11 +84,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1796079307,
-        "narHash": "sha256-Pg/us6QQC6kHdNWGB9JGIVhOssKZpXp+zl5t7mpfdnw=",
+        "lastModified": 1797899905,
+        "narHash": "sha256-xt6z1IaWQpwFOLmyAg8U5TQNxYtJhlH1QaZym2bW/Gw=",
         "owner": "NousResearch",
         "repo": "hermes-agent",
-        "rev": "5fe31547663eb8bc07757983aa6964dcdd83744e",
+        "rev": "fc64a5dfb5feefe6da4071de57aaad6597a76502",
         "type": "github"
       },
       "original": {
@@ -157,11 +157,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1795911899,
-        "narHash": "sha256-SBSMjrMszjivAkz/ppocNu6AF7GIxCeLJvV/V5C1fTg=",
-        "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+        "lastModified": 1797460341,
+        "narHash": "sha256-vaHcLEvJYSWZxA8JACbMyoInlrige/XJbC8mJBsitds=",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1132319.e713fda5ec9f/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1143916.23bf3288d87f/nixexprs.tar.zst"
       },
       "original": {
         "id": "nixpkgs",
@@ -171,11 +171,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1795963614,
-        "narHash": "sha256-IZIoFLlkJAW0aMWocIJ99SocfGk1WFrUiDZCH1UdUe0=",
-        "rev": "9aa1957a97793db1ac0df0b9f6a9d1da286a24f9",
+        "lastModified": 1797783218,
+        "narHash": "sha256-1nw/5WETlxksvE+mS0nFXz0+0ehvfzJdO2rwKKTZ+3M=",
+        "rev": "9412c2842aee838d1bcee360844529da829c1c21",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.15439.9aa1957a9779/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.16188.9412c2842aee/nixexprs.tar.zst"
       },
       "original": {
         "id": "nixpkgs",
@@ -190,11 +190,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796079040,
-        "narHash": "sha256-DFu/o17/cUEQiSCcFVxNhQvGLzhvFzmsrL5TZ2hXmDM=",
+        "lastModified": 1797880384,
+        "narHash": "sha256-tZXP8XZSMiMuZqwcfOG624w2TnzwPvjw+XQy3TlAx2c=",
         "owner": "noctalia-dev",
         "repo": "noctalia-shell",
-        "rev": "b32f18bed825a32ad590aa57eb5f350d80e6bda1",
+        "rev": "454e206ebf0303e69e9ad491cd95cf00dbd01055",
         "type": "github"
       },
       "original": {
@@ -273,11 +273,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1790234952,
-        "narHash": "sha256-tjQa1vDoHJir4lasZTakz/xgmsfB6SRjeQqaIbefFOk=",
+        "lastModified": 1797752985,
+        "narHash": "sha256-7OztTGEjvu6ZBxzPvShvTuGO+hN85R8HHRMrDNWEkFQ=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "ed34466c59b766481248959a21a6e46cf0c60468",
+        "rev": "61811966f23788444354669db4eaaa843e5a45fb",
         "type": "github"
       },
       "original": {
