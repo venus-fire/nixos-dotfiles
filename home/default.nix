@@ -21,6 +21,7 @@
     ./himalaya.nix           # himalaya CLI email client (Gmail) + pass store
     ./hermes.nix             # Hermes gateway as a systemd user unit (declarative)
     ./ares.nix               # Ares desktop client (packaged from release tarball)
+    ./maintenance.nix        # `rebuild` helper + low-disk-space notifier timer
     ./llm.nix                # little-coder + mainline llama.cpp (Vulkan); self-gating
   ];
 
