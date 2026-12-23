@@ -42,6 +42,12 @@
       # GitHub's, which keeps history linear and matches how pushes are done
       # here (one machine at a time, fast-forward).
       pull.rebase = true;
+      # gh is the only credential source on these machines. It has to be
+      # declared here rather than installed with `gh auth setup-git`: that
+      # command edits the global config, and ~/.config/git/config is a
+      # read-only home-manager store symlink, so it fails silently and the next
+      # push hits "could not read Username for 'https://github.com'".
+      credential.helper = "!gh auth git-credential";
     };
   };
 
