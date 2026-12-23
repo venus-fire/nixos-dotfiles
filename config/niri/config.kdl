@@ -293,6 +293,15 @@ layout {
 // This line starts waybar, a commonly used bar for Wayland compositors.
 // spawn-at-startup "noctalia-shell"
 
+// Handy (speech-to-text) at login, started through its NIXPKGS WRAPPER.
+// Handy's own "Start at login" writes a desktop entry whose Exec points at the
+// store path of the UNWRAPPED binary (.handy-wrapped), which skips
+// WEBKIT_GST_ALLOWED_URI_PROTOCOLS=asset, XDG_DATA_DIRS with the gsettings
+// schemas, GIO_EXTRA_MODULES and HANDY_DISABLE_UPDATER -> the window comes up
+// with native chrome but a blank webview. Spawning `handy` here uses the wrapper
+// and renders correctly, so keep the app's own autostart toggle OFF.
+spawn-at-startup "handy"
+
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
 
