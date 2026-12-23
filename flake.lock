@@ -64,8 +64,8 @@
     "hardware-config": {
       "flake": false,
       "locked": {
-        "lastModified": 1784502085,
-        "narHash": "sha256-Gqi1acCE4nRFjx4zBY6Fqt6FOIiScJUNVCteNkAHgmI=",
+        "lastModified": 1797568277,
+        "narHash": "sha256-KjhE/SHIx0r0H3IwdqvRZ6nzf0oea0N0JQ7xiF/r1zQ=",
         "path": "/etc/nixos/hardware-configuration.nix",
         "type": "path"
       },
