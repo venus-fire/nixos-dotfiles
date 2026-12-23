@@ -91,8 +91,36 @@ Noctalia's theme templates in `config/noctalia/config.toml` point at
 this repo. A new machine gets those blocks with dead `input_path`s until the
 directories are copied over — check them with `ls` after a fresh clone.
 
-Never run `nixos-rebuild` here. There is no NixOS to rebuild and no root on this
-host that could apply it.
+`hardware-config` is a `path:` flake input, so `flake.lock` pins the CONTENT hash
+of `/etc/nixos/hardware-configuration.nix`. Each machine's copy is different, so a
+lock committed from one machine makes every evaluation on the other die with
+`NAR hash mismatch in input 'path:/etc/nixos/hardware-configuration.nix'`. That is
+not a broken repo and not a reason to bump the lock: pass the override per build,
+which is what `rebuild` does automatically —
+
+```sh
+sudo nixos-rebuild switch --flake .#venus \
+  --override-input hardware-config path:/etc/nixos/hardware-configuration.nix
+```
+
+A hand-run `nixos-rebuild` without it will fail this way after any push from the
+other machine. `nix eval` needs the same flag.
+
+This IS NixOS (host `venus`, 26.05) with a working `nixos-rebuild` and
+`/run/current-system`. Builds are non-root (`nixos-rebuild build --flake .#venus`
+plus the override above); switching needs sudo and is the user's to run — a
+`switch` restarts `hermes-gateway` and kills any live agent turn.
 
 Check whether the working tree is clean before committing, because this is also
 edited from the other machine and a push can be rejected.
+
+## SSH between machines
+
+`modules/services.nix` enables `services.openssh` key-only (`PasswordAuthentication
+= false`, root refused, port 22 opened on the LAN), and `modules/users.nix` holds the
+authorized public key. The private half is `~/.ssh/id_ed25519` on venus (comment
+`hermes@venus nixos-dotfiles`), so an agent shell on venus can reach the other
+machine without a console: `ssh -o StrictHostKeyChecking=accept-new venus@<lan-ip>`.
+To grant a new machine access, add its public key to `modules/users.nix` and
+rebuild — never hand-edit `~/.ssh/authorized_keys` on the target, which a reinstall
+would lose.
