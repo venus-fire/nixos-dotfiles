@@ -17,12 +17,15 @@
     XCURSOR_THEME = "volantes_cursors";
     XCURSOR_SIZE = "24";
 
-    # WebKitGTK 2.54.3 paints a blank webview on the Alder Lake iGPU (UHD GT2,
-    # i915) — Handy's window shows its native chrome and the "Update Checking
-    # Disabled" label but no page content. Iris Plus (venus) is unaffected, and
-    # disabling the zero-copy DMA-BUF renderer restores the full UI there. Cost
-    # is a copy per frame in WebKit apps, which is nothing next to a blank window.
-    WEBKIT_DISABLE_DMABUF_RENDERER = "1";
+    # Handy's window renders blank (native chrome only, no webview content) on
+    # this GPU when GDK picks XWayland: at login DISPLAY=:0 is set, and the
+    # WebKitGTK surface never paints. Handy reads HANDY_GDK_BACKEND and applies it
+    # to GTK before init, so forcing the Wayland backend fixes it — verified by
+    # screenshot with DISPLAY still present. Nothing else reads this name, so
+    # setting it session-wide only affects Handy.
+    # (WEBKIT_DISABLE_DMABUF_RENDERER=1 does NOT fix this — tested, window stayed
+    # blank, which is the tell that the backend, not the renderer, is at fault.)
+    HANDY_GDK_BACKEND = "wayland";
   };
 
   # ---------------------------------------------------------------------------
