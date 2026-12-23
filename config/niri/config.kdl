@@ -514,6 +514,13 @@ binds {
     // Toggle handy speech-to-text transcription (Wayland: use signal, not rdev)
     Ctrl+Space hotkey-overlay-title="Toggle Handy Transcription" { spawn-sh "pkill -USR2 handy || handy"; }
 
+    // Handy's settings window. Handy started at login stays in the tray WITHOUT
+    // creating its main window until something asks for it, and the tray icon
+    // does not activate on this shell — so before this bind the UI was
+    // unreachable. A plain `handy` reaches the already-running instance (single
+    // instance) and surfaces the window, so this works whether or not Handy is up.
+    Mod+Alt+H hotkey-overlay-title="Handy Settings" { spawn-sh "handy"; }
+
     // Example volume keys mappings for PipeWire & WirePlumber.
     // The allow-when-locked=true property makes them work even when the session is locked.
     // Using spawn-sh allows to pass multiple arguments together with the command.
