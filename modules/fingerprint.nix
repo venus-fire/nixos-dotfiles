@@ -42,4 +42,21 @@
     #
     #   firmware = /etc/nixos/ds541208.exe;
   };
+
+  # Keep pam_fprintd OUT of the `login` stack on purpose.
+  #
+  # Noctalia's lock screen does not use PAM for fingerprints: it drives fprintd
+  # directly over D-Bus (Claim/VerifyStart) so it can show its own status text.
+  # Its password path, noctalia-pam-helper, runs pam_authenticate against the
+  # `login` service, and PAM is a serialised stack: with pam_fprintd in it (the
+  # NixOS fprintd module adds it to every service), every password attempt first
+  # starts a SECOND verify on a device the lock screen already claimed, waits
+  # pam_fprintd's default 30 s timeout, and only then reaches pam_unix.  Noctalia
+  # kills the helper at 30 s, so the first password attempt silently fails and
+  # the journal shows "pam helper ... timed out after 30s and was killed" plus
+  # "[AlreadyInUse] Verification already in progress".  Upstream says the same
+  # in src/shell/lockscreen/lock_screen.cpp: "If fingerprint is enabled, strip
+  # pam_fprintd from it: noctalia drives the reader itself over D-Bus and the
+  # two can't share the sensor."
+  security.pam.services.login.fprintAuth = false;
 }
