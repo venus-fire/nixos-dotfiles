@@ -22,6 +22,7 @@
     ./hermes.nix             # Hermes gateway as a systemd user unit (declarative)
     ./ares.nix               # Ares desktop client (packaged from release tarball)
     ./maintenance.nix        # `rebuild` helper + low-disk-space notifier timer
+    ./xdg.nix                # default browser (firefox) + $BROWSER
     ./llm.nix                # little-coder + mainline llama.cpp (Vulkan); self-gating
   ];
 
