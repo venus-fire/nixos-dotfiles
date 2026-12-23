@@ -293,14 +293,16 @@ layout {
 // This line starts waybar, a commonly used bar for Wayland compositors.
 // spawn-at-startup "noctalia-shell"
 
-// Handy (speech-to-text) at login, started through its NIXPKGS WRAPPER.
-// Handy's own "Start at login" writes a desktop entry whose Exec points at the
-// store path of the UNWRAPPED binary (.handy-wrapped), which skips
-// WEBKIT_GST_ALLOWED_URI_PROTOCOLS=asset, XDG_DATA_DIRS with the gsettings
-// schemas, GIO_EXTRA_MODULES and HANDY_DISABLE_UPDATER -> the window comes up
-// with native chrome but a blank webview. Spawning `handy` here uses the wrapper
-// and renders correctly, so keep the app's own autostart toggle OFF.
-spawn-at-startup "handy"
+// Handy is deliberately NOT started here: it launches on the first Ctrl+Space.
+// Two things make that work, neither of them in this file:
+//   * Handy's own "Start at login" toggle stays OFF. It writes an autostart
+//     entry whose Exec is the UNWRAPPED store binary (.handy-wrapped), skipping
+//     the nixpkgs wrapper's WEBKIT_GST_ALLOWED_URI_PROTOCOLS=asset, gsettings
+//     XDG_DATA_DIRS, GIO modules and the Tauri asset GST plugin — the window then
+//     draws chrome and the update label but a blank page.
+//   * Its `start_hidden` setting is true, so a launch from the binding below
+//     records without flashing the settings window. `--start-hidden` is ignored
+//     by 0.10.3, so the setting is the only lever.
 
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
@@ -520,14 +522,14 @@ binds {
     // For example, this is a standard bind to toggle the screen reader (orca).
     Super+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; }
 
-    // Toggle handy speech-to-text transcription (Wayland: use signal, not rdev)
-    Ctrl+Space hotkey-overlay-title="Toggle Handy Transcription" { spawn-sh "pkill -USR2 handy || handy"; }
+    // Toggle handy speech-to-text transcription. `--toggle-transcription` covers
+    // both cases: it is forwarded to a running instance, and otherwise launches
+    // Handy (hidden, see start_hidden above) and starts recording straight away.
+    Ctrl+Space hotkey-overlay-title="Toggle Handy Transcription" { spawn-sh "handy --toggle-transcription"; }
 
-    // Handy's settings window. Handy started at login stays in the tray WITHOUT
-    // creating its main window until something asks for it, and the tray icon
-    // does not activate on this shell — so before this bind the UI was
-    // unreachable. A plain `handy` reaches the already-running instance (single
-    // instance) and surfaces the window, so this works whether or not Handy is up.
+    // Handy's settings window, since Ctrl+Space now starts it hidden and the tray
+    // icon does not activate on this shell. A plain `handy` surfaces the window
+    // whether an instance is already running (single instance) or not.
     Mod+Alt+H hotkey-overlay-title="Handy Settings" { spawn-sh "handy"; }
 
     // Example volume keys mappings for PipeWire & WirePlumber.
