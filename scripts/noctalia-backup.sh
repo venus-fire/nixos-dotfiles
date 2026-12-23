@@ -128,6 +128,25 @@ if [ -n "$mode" ]; then
 fi
 
 # ---- snapshot (default) -----------------------------------------------------
+# Only one machine authors the snapshot. Two authors is how this file ends up
+# being replaced by a machine with fewer settings configured, after which
+# --restore elsewhere faithfully restores that machine's own config back onto
+# itself. Override deliberately with NOCTALIA_FORCE_SNAPSHOT=1.
+SNAPSHOT_HOST="${NOCTALIA_SNAPSHOT_HOST:-venus}"
+if [ "$(hostname -s)" != "$SNAPSHOT_HOST" ] && [ "${NOCTALIA_FORCE_SNAPSHOT:-0}" != "1" ]; then
+  cat >&2 <<EOF
+error: this machine ($(hostname -s)) does not author the noctalia snapshot.
+
+The snapshot is written from $SNAPSHOT_HOST only. On this machine use:
+
+  $(basename "$0") --restore    apply the snapshot here
+
+If you really mean to take over as the author, run:
+  NOCTALIA_FORCE_SNAPSHOT=1 $(basename "$0")
+EOF
+  exit 3
+fi
+
 mkdir -p "$(dirname "$SNAPSHOT_SETTINGS")"
 
 noctalia config export merged > "$SNAPSHOT_SETTINGS"
