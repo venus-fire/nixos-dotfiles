@@ -80,6 +80,12 @@ file, validates the snapshot, copies settings and plugins in, and warns that the
 running shell must be restarted because it rewrites settings.toml from memory.
 `noctalia-state-diff` (`--status`) compares the two sides without writing.
 
+Commit the noctalia snapshot from ONE machine only, and treat that machine as the
+author of the shared theme. A second machine that also runs `noctalia-backup` and
+commits produces two divergent edits to `config/noctalia/settings.toml` — the push
+is rejected and the pull rebase conflicts on that file. Elsewhere the direction is
+`noctalia-restore`, never a local snapshot commit.
+
 Noctalia's theme templates in `config/noctalia/config.toml` point at
 `~/dev/noctalia-firefox-template` and `~/dev/noctalia-templates`, which are not in
 this repo. A new machine gets those blocks with dead `input_path`s until the

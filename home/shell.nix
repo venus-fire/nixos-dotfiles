@@ -36,6 +36,12 @@
     settings = {
       user.name = "venus-fire";
       user.email = "venus-fire@tutamail.com";
+      # Two machines commit to this repo, so a plain `git pull` lands on git's
+      # "divergent branches — need to specify how to reconcile them" error as
+      # soon as both have commits. Rebase makes the local work replay on top of
+      # GitHub's, which keeps history linear and matches how pushes are done
+      # here (one machine at a time, fast-forward).
+      pull.rebase = true;
     };
   };
 
