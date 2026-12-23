@@ -18,13 +18,15 @@
     XCURSOR_SIZE = "24";
 
     # Handy's window renders blank (native chrome only, no webview content) on
-    # this GPU when GDK picks XWayland: at login DISPLAY=:0 is set, and the
-    # WebKitGTK surface never paints. Handy reads HANDY_GDK_BACKEND and applies it
-    # to GTK before init, so forcing the Wayland backend fixes it — verified by
-    # screenshot with DISPLAY still present. Nothing else reads this name, so
-    # setting it session-wide only affects Handy.
-    # (WEBKIT_DISABLE_DMABUF_RENDERER=1 does NOT fix this — tested, window stayed
-    # blank, which is the tell that the backend, not the renderer, is at fault.)
+    # this GPU. Both variables are required — measured, one at a time:
+    #   WEBKIT_DISABLE_DMABUF_RENDERER=1 alone  -> still blank
+    #   HANDY_GDK_BACKEND=wayland alone         -> still blank
+    #   both                                    -> full settings UI
+    # The GPU cannot do WebKit's zero-copy DMA-BUF path, and at login DISPLAY=:0
+    # makes GDK pick XWayland, whose surface then never paints; Handy applies
+    # HANDY_GDK_BACKEND to GTK before init, so forcing wayland avoids that path.
+    # Do not drop either one on the assumption it was redundant.
+    WEBKIT_DISABLE_DMABUF_RENDERER = "1";
     HANDY_GDK_BACKEND = "wayland";
   };
 
