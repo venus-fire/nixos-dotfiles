@@ -16,6 +16,13 @@
   environment.sessionVariables = {
     XCURSOR_THEME = "volantes_cursors";
     XCURSOR_SIZE = "24";
+
+    # WebKitGTK 2.54.3 paints a blank webview on the Alder Lake iGPU (UHD GT2,
+    # i915) — Handy's window shows its native chrome and the "Update Checking
+    # Disabled" label but no page content. Iris Plus (venus) is unaffected, and
+    # disabling the zero-copy DMA-BUF renderer restores the full UI there. Cost
+    # is a copy per frame in WebKit apps, which is nothing next to a blank window.
+    WEBKIT_DISABLE_DMABUF_RENDERER = "1";
   };
 
   # ---------------------------------------------------------------------------
