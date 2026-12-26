@@ -124,3 +124,16 @@ machine without a console: `ssh -o StrictHostKeyChecking=accept-new venus@<lan-i
 To grant a new machine access, add its public key to `modules/users.nix` and
 rebuild — never hand-edit `~/.ssh/authorized_keys` on the target, which a reinstall
 would lose.
+
+### bazzite (the desktop) as an SSH target
+
+bazzite is Bazzite/ostree, not NixOS, so it is not built from this repo — but it
+serves SSH with the same key. Added 2026-12-26:
+
+- Keypair: `~/.ssh/id_ed25519` on bazzite, comment `venus@bazzite 2026-12-26`; the
+  public half is the second entry in `modules/users.nix` (works both directions).
+- Server config: `/etc/ssh/sshd_config.d/20-venus-keys.conf` (key-only, no root,
+  `AllowUsers venus`). Hand-managed in `/etc`, so it survives ostree updates.
+- Its own `~/.ssh/authorized_keys` holds the same public key, installed by
+  `~/.hermes/cache/scratch/enable-sshd-bazzite.sh` (run with sudo).
+- Reach it as `ssh venus@10.0.0.221` or `ssh venus@bazzite.local`.

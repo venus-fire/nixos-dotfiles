@@ -19,6 +19,9 @@
     # the target, so it survives a reinstall.
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKBoh5TjY9KOZb/hpgHuUcKGnosbH2zypz4V8/4iPGKn hermes@venus nixos-dotfiles"
+      # bazzite (the desktop) generated 2026-12-26; its sshd authorizes the same
+      # key, so one private key at ~/.ssh/id_ed25519 works in both directions.
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF9zxbp0eFauoKcF/EZfnHHKT8boKE7RYUFsF4UH8ZUi venus@bazzite 2026-12-26"
     ];
   };
 }
