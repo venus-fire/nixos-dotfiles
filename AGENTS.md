@@ -137,3 +137,22 @@ serves SSH with the same key. Added 2026-12-26:
 - Its own `~/.ssh/authorized_keys` holds the same public key, installed by
   `~/.hermes/cache/scratch/enable-sshd-bazzite.sh` (run with sudo).
 - Reach it as `ssh venus@10.0.0.221` or `ssh venus@bazzite.local`.
+
+## Screen streaming (Sunshine on bazzite → Moonlight here)
+
+The desktop streams to this machine and to phones over the LAN. Added 2026-12-26:
+
+- Host side is **Sunshine**, a Flatpak on bazzite (`dev.lizardbyte.app.Sunshine`,
+  2026.914). Its config is `~/.var/app/dev.lizardbyte.app.Sunshine/config/sunshine/sunshine.conf`
+  with `capture = portal`, `encoder = nvenc`, `origin_pin_allowed = lan`. Ports
+  47984–47990/tcp and 47998–48010/udp.
+- **KMS capture is not available there and not wanted**: Flatpak is refused
+  outright, the panel is `Vrr: incapable` / `HDR: incapable`, and CAP_SYS_ADMIN
+  would buy about a frame. `capture = kwin` also fails because KWin only grants
+  `zkde_screencast_unstable_v1` to an app whose permission desktop file it can
+  see on the host. Portal capture is the supported path, one consent click.
+- Client side is **`moonlight-qt`**, added to `modules/packages.nix` under Gaming.
+  It is not in `home/*.nix` because it is a GUI app and system-wide is where the
+  other desktop apps live.
+- Pairing: open Moonlight, it discovers `bazzite` over avahi, then type the PIN
+  the client shows into Sunshine's web UI at `https://bazzite:47990`.

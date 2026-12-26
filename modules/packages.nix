@@ -73,6 +73,7 @@
     gamescope                         # micro-compositor for running games isolated
     faugus-launcher
     mindustry-wayland
+    moonlight-qt                      # Moonlight client: streams from Sunshine on bazzite
 
     # --- Utilities ---
     volantes-cursors                  # cursor theme
